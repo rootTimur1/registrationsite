@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация с подтверждением</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #eee;
+        }
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            cursor: pointer;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            margin-bottom: -2px;
+        }
+        h1 { text-align: center; color: #333; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; font-size: 14px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 5px; color: #333; font-weight: 500; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus { outline: none; border-color: #667eea; }
+        .code-input {
+            text-align: center;
+            letter-spacing: 5px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: translateY(-2px); }
+        .delete-btn {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            margin-top: 10px;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #004085;
+        }
+        .hidden { display: none; }
+        .user-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .resend { text-align: center; margin-top: 15px; }
+        .resend a { color: #667eea; cursor: pointer; text-decoration: none; }
+        .back-link { text-align: center; margin-top: 15px; }
+        .back-link a { color: #999; cursor: pointer; text-decoration: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="login">🔐 Вход</div>
+            <div class="tab" data-tab="register">📝 Регистрация</div>
+        </div>
+
+        <!-- Форма входа -->
+        <div id="loginFormContainer">
+            <h1>Вход в аккаунт</h1>
+            <div class="subtitle">Введите свои данные</div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>👤 Имя пользователя или Email</label>
+                    <input type="text" id="loginUsername" required placeholder="username или email@example.com">
+                </div>
+                <div class="form-group">
+                    <label>🔑 Пароль</label>
+                    <input type="password" id="loginPassword" required placeholder="пароль">
+                </div>
+                <button type="submit">🚪 Войти</button>
+            </form>
+        </div>
+
+        <!-- Форма регистрации -->
+        <div id="registerFormContainer" class="hidden">
+            <h1>📝 Регистрация</h1>
+            <div class="subtitle">Введите данные для создания аккаунта</div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>👤 Имя пользователя</label>
+                    <input type="text" id="username" required placeholder="от 3 до 20 символов">
+                </div>
+                <div class="form-group">
+                    <label>📧 Email</label>
+                    <input type="email" id="email" required placeholder="example@mail.com">
+                </div>
+                <div class="form-group">
+                    <label>🔑 Пароль</label>
+                    <input type="password" id="password" required placeholder="минимум 6 символов">
+                </div>
+                <button type="submit">📨 Зарегистрироваться</button>
+            </form>
+        </div>
+
+        <!-- Форма ввода кода -->
+        <div id="verifyFormContainer" class="hidden">
+            <h1>🔐 Подтверждение</h1>
+            <div class="subtitle">Введите код из письма</div>
+            <form id="verifyForm">
+                <div class="form-group">
+                    <label>📱 Код подтверждения</label>
+                    <input type="text" id="verifyCode" class="code-input" required placeholder="000000" maxlength="6">
+                </div>
+                <button type="submit">✅ Подтвердить</button>
+            </form>
+            <div class="resend">
+                <a id="resendCodeBtn">🔄 Отправить код повторно</a>
+            </div>
+            <div class="back-link">
+                <a id="backToRegisterBtn">← Назад к регистрации</a>
+            </div>
+        </div>
+
+        <!-- Панель пользователя -->
+        <div id="userPanel" class="hidden">
+            <div class="user-info">
+                <strong>👤 Вы вошли как:</strong> <span id="userName"></span><br>
+                <strong>📧 Email:</strong> <span id="userEmail"></span>
+            </div>
+            <button id="logoutBtn" class="delete-btn" style="background: #6c757d;">🚪 Выйти</button>
+            <button id="deleteAccountBtn" class="delete-btn">🗑️ Удалить аккаунт</button>
+        </div>
+        
+        <div id="message" class="message"></div>
+    </div>
+
+    <script>
+        let currentEmail = '';
+
+        // Переключение вкладок
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                if (tabName === 'login') {
+                    document.getElementById('loginFormContainer').classList.remove('hidden');
+                    document.getElementById('registerFormContainer').classList.add('hidden');
+                    document.getElementById('verifyFormContainer').classList.add('hidden');
+                } else {
+                    document.getElementById('loginFormContainer').classList.add('hidden');
+                    document.getElementById('registerFormContainer').classList.remove('hidden');
+                    document.getElementById('verifyFormContainer').classList.add('hidden');
+                }
+            });
+        });
+
+        function showMessage(text, type) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = `message ${type}`;
+            msg.style.display = 'block';
+            setTimeout(() => msg.style.display = 'none', 5000);
+        }
+
+        function showVerifyForm(email) {
+            currentEmail = email;
+            document.getElementById('loginFormContainer').classList.add('hidden');
+            document.getElementById('registerFormContainer').classList.add('hidden');
+            document.getElementById('verifyFormContainer').classList.remove('hidden');
+            document.getElementById('userPanel').classList.add('hidden');
+            document.getElementById('verifyCode').value = '';
+        }
+
+        function showUserPanel(user) {
+            document.getElementById('loginFormContainer').classList.add('hidden');
+            document.getElementById('registerFormContainer').classList.add('hidden');
+            document.getElementById('verifyFormContainer').classList.add('hidden');
+            document.getElementById('userPanel').classList.remove('hidden');
+            document.getElementById('userName').textContent = user.username;
+            document.getElementById('userEmail').textContent = user.email;
+        }
+
+        function showAuthForms() {
+            document.getElementById('loginFormContainer').classList.remove('hidden');
+            document.getElementById('registerFormContainer').classList.add('hidden');
+            document.getElementById('verifyFormContainer').classList.add('hidden');
+            document.getElementById('userPanel').classList.add('hidden');
+            document.querySelector('.tab[data-tab="login"]').classList.add('active');
+            document.querySelector('.tab[data-tab="register"]').classList.remove('active');
+        }
+
+        // Регистрация
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'register', username, email, password })
+                });
+                const result = await response.json();
+                showMessage(result.message, result.success ? 'success' : 'error');
+                if (result.success) {
+                    showVerifyForm(email);
+                    document.getElementById('username').value = '';
+                    document.getElementById('email').value = '';
+                    document.getElementById('password').value = '';
+                }
+            } catch (error) {
+                showMessage('Ошибка соединения', 'error');
+            }
+        });
+
+        // Подтверждение кода
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const code = document.getElementById('verifyCode').value;
+            
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'verify', email: currentEmail, code })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('✅ Аккаунт подтвержден! Теперь войдите.', 'success');
+                    showAuthForms();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка проверки', 'error');
+            }
+        });
+
+        // Повторная отправка кода
+        document.getElementById('resendCodeBtn').addEventListener('click', async () => {
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'resend_code', email: currentEmail })
+                });
+                const result = await response.json();
+                showMessage(result.message, result.success ? 'success' : 'error');
+            } catch (error) {
+                showMessage('Ошибка', 'error');
+            }
+        });
+
+        document.getElementById('backToRegisterBtn').addEventListener('click', () => {
+            document.querySelector('.tab[data-tab="register"]').click();
+        });
+
+        // Вход
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const login = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'login', login, password })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('Добро пожаловать!', 'success');
+                    showUserPanel(result.user);
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка', 'error');
+            }
+        });
+
+        // Выход
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            showAuthForms();
+            showMessage('Вы вышли', 'success');
+        });
+
+        // Удаление аккаунта
+        document.getElementById('deleteAccountBtn').addEventListener('click', async () => {
+            if (!confirm('Удалить аккаунт?')) return;
+            const password = prompt('Введите пароль:');
+            if (!password) return;
+            
+            try {
+                const response = await fetch('api.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        action: 'delete', 
+                        username: document.getElementById('userName').textContent, 
+                        password 
+                    })
+                });
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('Аккаунт удален', 'success');
+                    showAuthForms();
+                } else {
+                    showMessage(result.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Ошибка', 'error');
+            }
+        });
+    </script>
+</body>
+</html>
